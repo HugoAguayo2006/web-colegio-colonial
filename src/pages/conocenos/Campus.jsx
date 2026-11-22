@@ -4,6 +4,8 @@ import { CAMPUSES, FEATURED_CAMPUS_IDS } from "../../data/c-2";
 import "./Campus.css";
 import { GoogleMap, Marker, OverlayView, useJsApiLoader } from "@react-google-maps/api";
 import { Helmet } from "react-helmet-async";
+import { FaWhatsapp } from "react-icons/fa";
+import { FiCrosshair, FiGlobe, FiMapPin, FiShare2 } from "react-icons/fi";
 
 const MAP_DEFAULT_CENTER = { lat: 20.63, lng: -103.42 };
 const MAP_DEFAULT_ZOOM = 4;
@@ -49,41 +51,41 @@ function firstValidSocialLink(arr) {
   return found ? String(found).trim() : null;
 }
 
-function CampusActionButtons({ campus, onViewMap }) {
+function CampusActionButtons({ campus, onViewMap, compact = false }) {
   const canWa = !isBadValue(campus.whatsapp);
   const canWeb = !isBadValue(campus.website);
   const canMaps = hasCoords(campus);
   const socialHref = firstValidSocialLink(campus.social_links);
 
   return (
-    <div className="camp_actions">
+    <div className={`camp_actions${compact ? " camp_actions--compact" : ""}`}>
       {canWa && (
         <a className="camp_btnMini camp_btnWhatsapp" href={waLink(campus.whatsapp)} target="_blank" rel="noreferrer">
-          WhatsApp
+          <FaWhatsapp aria-hidden="true" /> WhatsApp
         </a>
       )}
 
       {canMaps && (
-        <a className="camp_btnMini" href={mapsLink(campus.lat, campus.lng)} target="_blank" rel="noreferrer">
-          Google Maps
+        <a className="camp_btnMini camp_btnMaps" href={mapsLink(campus.lat, campus.lng)} target="_blank" rel="noreferrer">
+          <FiMapPin aria-hidden="true" /> Google Maps
         </a>
       )}
 
       {canWeb && (
         <a className="camp_btnMini camp_btnWeb" href={campus.website} target="_blank" rel="noreferrer">
-          Página web
+          <FiGlobe aria-hidden="true" /> Página web
         </a>
       )}
 
       {socialHref && (
-        <a className="camp_btnMini" href={socialHref} target="_blank" rel="noreferrer">
-          Redes sociales
+        <a className="camp_btnMini camp_btnSocial" href={socialHref} target="_blank" rel="noreferrer">
+          <FiShare2 aria-hidden="true" /> Redes sociales
         </a>
       )}
 
-      {canMaps && (
+      {canMaps && onViewMap && (
         <button className="camp_btnMini camp_btnMap" type="button" onClick={() => onViewMap(campus)}>
-          Ver en el mapa
+          <FiCrosshair aria-hidden="true" /> Ver en el mapa
         </button>
       )}
     </div>
@@ -400,11 +402,6 @@ useEffect(() => {
 
             <div className="camp_cards">
               {filtered.map((c) => {
-                const canWa = !isBadValue(c.whatsapp);
-                const canWeb = !isBadValue(c.website);
-                const canMaps = hasCoords(c);
-                const socialHref = firstValidSocialLink(c.social_links);
-
                 return (
                   <article key={c.id} className={`camp_card ${FEATURED_CAMPUS_IDS?.includes?.(c.id) ? "isFeatured" : ""}`}>
                     <div className="camp_cardName">{c.name}</div>
@@ -425,33 +422,7 @@ useEffect(() => {
                       </div>
                     )}
 
-                    <div className="camp_cardBtns">
-                      {canWa && (
-                        <a className="camp_btnMini camp_btnWhatsapp" href={waLink(c.whatsapp)} target="_blank" rel="noreferrer">
-                          WhatsApp
-                        </a>
-                      )}
-                      {canMaps && (
-                        <a className="camp_btnMini" href={mapsLink(c.lat, c.lng)} target="_blank" rel="noreferrer">
-                          Maps
-                        </a>
-                      )}
-                      {canWeb && (
-                        <a className="camp_btnMini camp_btnWeb" href={c.website} target="_blank" rel="noreferrer">
-                          Web
-                        </a>
-                      )}
-                      {socialHref && (
-                        <a className="camp_btnMini" href={socialHref} target="_blank" rel="noreferrer">
-                          Redes sociales
-                        </a>
-                      )}
-                      {canMaps && (
-                        <button className="camp_btnMini camp_btnMap" type="button" onClick={() => goTo(c)}>
-                          Ver en el mapa
-                        </button>
-                      )}
-                    </div>
+                    <CampusActionButtons campus={c} onViewMap={goTo} compact />
                   </article>
                 );
               })}
@@ -582,30 +553,7 @@ onLoad={(map) => {
                         </div>
                       )}
 
-                      <div className="camp_iwButtons">
-                        {!isBadValue(selected.whatsapp) && (
-                          <a href={waLink(selected.whatsapp)} target="_blank" rel="noreferrer">
-                            WhatsApp
-                          </a>
-                        )}
-                        {hasCoords(selected) && (
-                          <a href={mapsLink(selected.lat, selected.lng)} target="_blank" rel="noreferrer">
-                            Maps
-                          </a>
-                        )}
-                        {!isBadValue(selected.website) && (
-                          <a href={selected.website} target="_blank" rel="noreferrer">
-                            Web
-                          </a>
-                        )}
-                        </div>
-                      <div className="camp_iwButtons-1">
-                        {firstValidSocialLink(selected.social_links) && (
-                          <a href={firstValidSocialLink(selected.social_links)} target="_blank" rel="noreferrer">
-                            Redes sociales
-                          </a>
-                        )}
-                      </div>
+                      <CampusActionButtons campus={selected} compact />
                     </div>
                   </div>
                 </OverlayView>
@@ -662,28 +610,7 @@ onLoad={(map) => {
                   </div>
                 )}
 
-                <div className="camp_iwButtons">
-                  {!isBadValue(selected.whatsapp) && (
-                    <a href={waLink(selected.whatsapp)} target="_blank" rel="noreferrer">
-                      WhatsApp
-                    </a>
-                  )}
-                  {hasCoords(selected) && (
-                    <a href={mapsLink(selected.lat, selected.lng)} target="_blank" rel="noreferrer">
-                      Maps
-                    </a>
-                  )}
-                  {!isBadValue(selected.website) && (
-                    <a href={selected.website} target="_blank" rel="noreferrer">
-                      Web
-                    </a>
-                  )}
-                  {firstValidSocialLink(selected.social_links) && (
-                    <a href={firstValidSocialLink(selected.social_links)} target="_blank" rel="noreferrer">
-                      Redes sociales
-                    </a>
-                  )}
-                </div>
+                <CampusActionButtons campus={selected} compact />
               </div>
             </div>
           )}

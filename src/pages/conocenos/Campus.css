@@ -1194,3 +1194,115 @@ margin-right: 50px;
 }
 
 .camp_belowCard, .camp_mapReportBtn-1, .camp_mobileReportWrap { grid-column: 1 / -1; }
+
+/* Acciones de campus: misma apariencia en destacados, resultados y mapa. */
+.camp_page .camp_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.camp_page .camp_btnMini {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  height: auto;
+  padding: 9px 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 3px 9px rgba(47, 62, 82, .10);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+.camp_page .camp_btnMini svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke-width: 2.2;
+}
+
+.camp_page .camp_btnWhatsapp {
+  background: linear-gradient(135deg, #168046, #0e6938);
+  border-color: #0e6938;
+}
+
+.camp_page .camp_btnMaps {
+  color: #2f3e52;
+  background: #edf2f7;
+  border-color: #cbd8e7;
+}
+
+.camp_page .camp_btnWeb {
+  background: linear-gradient(135deg, #3a506d, #2f3e52);
+  border-color: #2f3e52;
+}
+
+.camp_page .camp_btnSocial {
+  color: #8b0000;
+  background: #fff0f0;
+  border-color: #e9c3c3;
+}
+
+.camp_page .camp_btnMap {
+  background: linear-gradient(135deg, #a51720, #8b0000);
+  border-color: #8b0000;
+  font-size: 14px;
+}
+
+.camp_page .camp_btnMini:hover {
+  filter: brightness(.95);
+  box-shadow: 0 6px 14px rgba(47, 62, 82, .18);
+  transform: translateY(-2px);
+}
+
+.camp_page .camp_btnMini:active {
+  transform: translateY(0);
+}
+
+.camp_page .camp_btnMini:focus-visible {
+  outline: 3px solid #b51e27;
+  outline-offset: 3px;
+}
+
+.camp_page .camp_actions--compact {
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.camp_page .camp_actions--compact .camp_btnMini {
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+.camp_page .camp_actions--compact .camp_btnMini svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (pointer: coarse) {
+  .camp_page .camp_actions--compact .camp_btnMini {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp_page .camp_btnMini {
+    transition: none;
+  }
+}
