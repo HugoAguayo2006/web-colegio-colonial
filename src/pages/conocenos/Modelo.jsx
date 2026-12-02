@@ -1,5 +1,6 @@
 // src/pages/ModeloEducativo.jsx
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 import "./Modelo.css";
 
 export default function ModeloEducativo() {
@@ -139,9 +140,9 @@ export default function ModeloEducativo() {
       <section className="modelo-cta">
         <h2>Forma parte del Colegio Colonial</h2>
         <p>Descubre cómo nuestro modelo puede impulsar el futuro de tu hijo.</p>
-        <a href="/inscripciones" className="cta-btn">
+        <Link to="/inscripciones" className="cta-btn">
           Conocer Inscripciones
-        </a>
+        </Link>
       </section>
 
  

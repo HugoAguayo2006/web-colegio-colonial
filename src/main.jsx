@@ -1,5 +1,5 @@
 // src/main.jsx
-import React, { Suspense, lazy } from "react";
+import React from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
@@ -8,26 +8,8 @@ import { HelmetProvider } from "react-helmet-async";
 import App from "./App.jsx";
 import Inicio from "./pages/Inicio.jsx";
 
-const Primaria = lazy(() => import("./pages/niveles-educativos/Primaria.jsx"));
-const Secundaria = lazy(() => import("./pages/niveles-educativos/Secundaria.jsx"));
-const Niveles = lazy(() => import("./pages/niveles-educativos/NivelesEscolares.jsx"));
-const Inscripcion = lazy(() => import("./pages/inscripciones/Inscripciones.jsx"));
-const Inscripcion_Primaria = lazy(() => import("./pages/inscripciones/Ins-primaria.jsx"));
-const Inscripcion_Secundaria = lazy(() => import("./pages/inscripciones/Ins-secundaria.jsx"));
-const Contacto = lazy(() => import("./pages/Contacto.jsx"));
-const Calendario = lazy(() => import("./pages/Calendario.jsx"));
-const Eventos = lazy(() => import("./pages/vida-colonial/Eventos.jsx"));
-const Galeria = lazy(() => import("./pages/vida-colonial/Galeria.jsx"));
-const Actividades = lazy(() => import("./pages/vida-colonial/Extracurriculares.jsx"));
-const Otros = lazy(() => import("./pages/vida-colonial/otros-servicios.jsx"));
-const COLONIAL = lazy(() => import("./pages/vida-colonial/VidaCol.jsx"));
-const VM = lazy(() => import("./pages/conocenos/MisionVision.jsx"));
-const Valores = lazy(() => import("./pages/conocenos/Valores.jsx"));
-const Campus = lazy(() => import("./pages/conocenos/Campus.jsx"));
-const Conocenos = lazy(() => import("./pages/conocenos/Conocenos.jsx"));
-const Modelo = lazy(() => import("./pages/conocenos/Modelo.jsx"));
-const CCT = lazy(() => import("./pages/conocenos/CCT.jsx"));
-const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+// El router conserva la página actual mientras descarga la siguiente ruta.
+const lazyPage = (load) => async () => ({ Component: (await load()).default });
 
 import "./styles.css";
 
@@ -52,38 +34,34 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Inicio /> },
 
-       { path: "niveles/primaria", element: lazyPage(<Primaria />) },
-      { path: "niveles/secundaria", element: lazyPage(<Secundaria />) },
-       { path: "niveles", element: lazyPage(<Niveles />) },
+      { path: "niveles/primaria", lazy: lazyPage(() => import("./pages/niveles-educativos/Primaria.jsx")) },
+      { path: "niveles/secundaria", lazy: lazyPage(() => import("./pages/niveles-educativos/Secundaria.jsx")) },
+      { path: "niveles", lazy: lazyPage(() => import("./pages/niveles-educativos/NivelesEscolares.jsx")) },
 
-       { path: "inscripciones/primaria", element: lazyPage(<Inscripcion_Primaria />) },
-      { path: "inscripciones/secundaria", element: lazyPage(<Inscripcion_Secundaria />) },
-       { path: "inscripciones", element: lazyPage(<Inscripcion />) },
+      { path: "inscripciones/primaria", lazy: lazyPage(() => import("./pages/inscripciones/Ins-primaria.jsx")) },
+      { path: "inscripciones/secundaria", lazy: lazyPage(() => import("./pages/inscripciones/Ins-secundaria.jsx")) },
+      { path: "inscripciones", lazy: lazyPage(() => import("./pages/inscripciones/Inscripciones.jsx")) },
 
-       { path: "contacto", element: lazyPage(<Contacto />) },
-      { path: "calendario", element: lazyPage(<Calendario />) },
+      { path: "contacto", lazy: lazyPage(() => import("./pages/Contacto.jsx")) },
+      { path: "calendario", lazy: lazyPage(() => import("./pages/Calendario.jsx")) },
 
-       { path: "vida-colonial", element: lazyPage(<COLONIAL />) },
-        { path: "vida-colonial/eventos", element: lazyPage(<Eventos />) },
-       { path: "vida-colonial/galeria", element: lazyPage(<Galeria />) },
-       { path: "vida-colonial/extracurriculares", element: lazyPage(<Actividades />) },
-        { path: "vida-colonial/otros-servicios", element: lazyPage(<Otros />) },
+      { path: "vida-colonial", lazy: lazyPage(() => import("./pages/vida-colonial/VidaCol.jsx")) },
+      { path: "vida-colonial/eventos", lazy: lazyPage(() => import("./pages/vida-colonial/Eventos.jsx")) },
+      { path: "vida-colonial/galeria", lazy: lazyPage(() => import("./pages/vida-colonial/Galeria.jsx")) },
+      { path: "vida-colonial/extracurriculares", lazy: lazyPage(() => import("./pages/vida-colonial/Extracurriculares.jsx")) },
+      { path: "vida-colonial/otros-servicios", lazy: lazyPage(() => import("./pages/vida-colonial/otros-servicios.jsx")) },
 
-       { path: "conocenos/mision-vision", element: lazyPage(<VM />) },
-     { path: "conocenos/valores", element: lazyPage(<Valores />) },
-     { path: "conocenos/otros-campus", element: lazyPage(<Campus />) },
-     { path: "conocenos/modelo-educativo", element: lazyPage(<Modelo />) },
-      { path: "conocenos/clave-de-centro-de-trabajo", element: lazyPage(<CCT />) },
-       { path: "conocenos", element: lazyPage(<Conocenos />) },
+      { path: "conocenos/mision-vision", lazy: lazyPage(() => import("./pages/conocenos/MisionVision.jsx")) },
+      { path: "conocenos/valores", lazy: lazyPage(() => import("./pages/conocenos/Valores.jsx")) },
+      { path: "conocenos/otros-campus", lazy: lazyPage(() => import("./pages/conocenos/Campus.jsx")) },
+      { path: "conocenos/modelo-educativo", lazy: lazyPage(() => import("./pages/conocenos/Modelo.jsx")) },
+      { path: "conocenos/clave-de-centro-de-trabajo", lazy: lazyPage(() => import("./pages/conocenos/CCT.jsx")) },
+      { path: "conocenos", lazy: lazyPage(() => import("./pages/conocenos/Conocenos.jsx")) },
 
-       { path: "*", element: lazyPage(<NotFound />) },
+      { path: "*", lazy: lazyPage(() => import("./pages/NotFound.jsx")) },
     ],
   },
 ]);
-
-function lazyPage(element) {
-  return <Suspense fallback={null}>{element}</Suspense>;
-}
 
 /* =====================================================
    🚀 Render

@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 import "./otros-servicios.css";
 
 export default function OtrosServicios() {
@@ -108,9 +109,9 @@ export default function OtrosServicios() {
       {/* CTA FINAL */}
       <section className="os-cta">
         <h3>¿Deseas más información?</h3>
-        <a href="/contacto" className="os-btn">
+        <Link to="/contacto" className="os-btn">
           Contáctanos
-        </a>
+        </Link>
       </section>
     </main>
   );

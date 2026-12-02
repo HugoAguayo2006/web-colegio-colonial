@@ -54,10 +54,7 @@ export default function App() {
       <Navbar />
 
       <main className={`app-main ${isNotFoundPage ? "app-main--auto" : ""}`}>
-        <div
-          key={location.key}
-          className={`route-page ${isNotFoundPage ? "route-page--auto" : ""}`}
-        >
+        <div className={`route-page ${isNotFoundPage ? "route-page--auto" : ""}`}>
           <Outlet />
         </div>
       </main>

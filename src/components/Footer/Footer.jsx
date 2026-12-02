@@ -1,4 +1,5 @@
 import "./Footer.css";
+import { Link } from "react-router-dom";
 import Reveal from "../Reveal"; // ✅ ajusta la ruta si tu Reveal está en otra carpeta
 
 export default function Footer() {
@@ -116,9 +117,9 @@ Calle 16 de Septiembre 84, Col. Centro, Querétaro Centro, Mexico
                 </div>
 
                 <div className="ingf__cta">
-                  <a className="ingf__btn" href="/contacto">
+                  <Link className="ingf__btn" to="/contacto">
                     Solicitar informes
-                  </a>
+                  </Link>
                   <a className="ingf__btn ingf__btn--ghost" href="tel:+524422242501">
                     Llamar
                   </a>
