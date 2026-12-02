@@ -3,8 +3,8 @@ import { EVENTS } from "../src/data/events.js";
 
 const calendarPath = new URL("../public/calendar/calendario.ics", import.meta.url);
 const timeZone = "America/Mexico_City";
-const exportMonthStart = "2026-11-01";
-const exportMonthEnd = "2026-11-30";
+const exportMonthStart = "2026-12-01";
+const exportMonthEnd = "2026-12-31";
 
 const escapeText = (value) =>
   value
@@ -12,6 +12,27 @@ const escapeText = (value) =>
     .replaceAll("\n", "\\n")
     .replaceAll(",", "\\,")
     .replaceAll(";", "\\;");
+
+const foldLine = (line) => {
+  const segments = [];
+  let segment = "";
+  let bytes = 0;
+
+  for (const character of line) {
+    const characterBytes = Buffer.byteLength(character, "utf8");
+    if (bytes + characterBytes > 75) {
+      segments.push(segment);
+      segment = " " + character;
+      bytes = 1 + characterBytes;
+    } else {
+      segment += character;
+      bytes += characterBytes;
+    }
+  }
+
+  segments.push(segment);
+  return segments.join("\r\n");
+};
 
 const compactDate = (date) => date.replaceAll("-", "");
 const compactTime = (time) => time.replace(":", "") + "00";
@@ -47,16 +68,20 @@ const calendarEvents = EVENTS.filter(
 const eventLines = calendarEvents.flatMap((event) => {
   const start = event.start ?? "09:00";
   const end = event.end ?? addHour(start);
-  const date = compactDate(event.date);
-  const isDateRange = event.endDate && event.endDate !== event.date;
+  const firstDay = event.date < exportMonthStart ? exportMonthStart : event.date;
+  const lastDay = (event.endDate || event.date) > exportMonthEnd
+    ? exportMonthEnd
+    : (event.endDate || event.date);
+  const date = compactDate(firstDay);
+  const isDateRange = firstDay !== lastDay;
 
-  if (isDateRange && !event.start) {
+  if (!event.start) {
     return [
       "BEGIN:VEVENT",
       `UID:${event.id}@colegiocolonial.edu.mx`,
-      "DTSTAMP:20261101T000000Z",
+      "DTSTAMP:20261201T000000Z",
       `DTSTART;VALUE=DATE:${date}`,
-      `DTEND;VALUE=DATE:${compactDate(addDay(event.endDate))}`,
+      `DTEND;VALUE=DATE:${compactDate(addDay(lastDay))}`,
       `SUMMARY:${escapeText(event.title)}`,
       ...(event.description ? [`DESCRIPTION:${escapeText(event.description)}`] : []),
       "LOCATION:Colegio Colonial",
@@ -68,11 +93,11 @@ const eventLines = calendarEvents.flatMap((event) => {
   return [
     "BEGIN:VEVENT",
     `UID:${event.id}@colegiocolonial.edu.mx`,
-    "DTSTAMP:20261101T000000Z",
+    "DTSTAMP:20261201T000000Z",
     `DTSTART;TZID=${timeZone}:${date}T${compactTime(start)}`,
     `DTEND;TZID=${timeZone}:${date}T${compactTime(end)}`,
     ...(event.weekdaysOnly && isDateRange
-      ? [`RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;COUNT=${countWeekdays(event.date, event.endDate)}`]
+      ? [`RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;COUNT=${countWeekdays(firstDay, lastDay)}`]
       : []),
     `SUMMARY:${escapeText(event.title)}`,
     ...(event.description ? [`DESCRIPTION:${escapeText(event.description)}`] : []),
@@ -94,6 +119,6 @@ const calendar = [
   ...eventLines,
   "END:VCALENDAR",
   "",
-].join("\r\n");
+].map(foldLine).join("\r\n");
 
 await writeFile(calendarPath, calendar, "utf8");
